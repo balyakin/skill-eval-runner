@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+.skilleval-reports/
+.skilleval-artifacts/
+SPEC.md
+bugs*.md

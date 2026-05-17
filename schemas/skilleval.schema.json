@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skill-eval-runner.dev/schemas/skilleval.schema.json",
+  "title": "Skill Eval Runner Config",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "adapter": { "type": "string", "enum": ["claude", "codex", "openai-compat", "dry-run"] },
+    "sandbox": { "type": "string", "enum": ["docker", "tmpdir"] },
+    "model": { "type": "string" },
+    "judge_model": { "type": "string" },
+    "max_cost_usd": { "type": "number", "minimum": 0 },
+    "api_key": { "type": "string" },
+    "base_url": { "type": "string" },
+    "timeout_seconds": { "type": "integer", "minimum": 10, "maximum": 600 },
+    "concurrency": { "type": "integer", "minimum": 1 },
+    "report_formats": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["console", "json", "html", "junit", "markdown", "github-actions", "all"]
+      }
+    },
+    "report_dir": { "type": "string" },
+    "save_artifacts": { "type": "boolean" },
+    "artifacts_dir": { "type": "string" },
+    "redact_secrets": { "type": "boolean" },
+    "docker_image": { "type": "string" },
+    "sandbox_config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "network": { "type": "string", "enum": ["none", "localhost", "unrestricted"] },
+        "memory_limit": { "type": "string" },
+        "cpu_limit": { "type": "number" },
+        "process_limit": { "type": "integer" },
+        "dockerfile": { "type": "string" }
+      }
+    },
+    "retry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_attempts": { "type": "integer", "minimum": 1 },
+        "backoff": { "type": "string", "enum": ["fixed", "exponential"] },
+        "delay_ms": { "type": "integer", "minimum": 0 },
+        "retry_on": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["rate_limit", "timeout", "5xx", "network"] }
+        }
+      }
+    },
+    "discovery_patterns": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    }
+  }
+}

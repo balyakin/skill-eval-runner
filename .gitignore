@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+.skilleval-reports/
+.skilleval-artifacts/
+*.log
+.DS_Store
+.idea/
+.vscode/
+*.iml

@@ -1,0 +1,12 @@
+schema_version: '1.0'
+name: failing-skill
+tags: [sample]
+skill: ./SKILL.md
+adapter: dry-run
+tests:
+  - name: missing-file
+    tags: [failure]
+    prompt: 'Do nothing.'
+    assertions:
+      - type: file_exists
+        path: 'missing.txt'

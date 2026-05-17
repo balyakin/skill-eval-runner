@@ -1,0 +1,100 @@
+<svg
+  width="1080"
+  height="640"
+  viewBox="0 0 1080 640"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  role="img"
+  aria-labelledby="title desc"
+>
+  <title id="title">Skill Eval Runner terminal screenshot</title>
+  <desc id="desc">
+    A terminal window showing Skill Eval Runner running two dry-run tests and saving JSON and HTML reports.
+  </desc>
+  <defs>
+    <linearGradient id="page" x1="0" y1="0" x2="1080" y2="640" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EDF2F7" />
+      <stop offset="1" stop-color="#D9E3EC" />
+    </linearGradient>
+    <linearGradient id="screen" x1="66" y1="72" x2="1014" y2="576" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0E141B" />
+      <stop offset="1" stop-color="#16212C" />
+    </linearGradient>
+    <filter
+      id="shadow"
+      x="26"
+      y="34"
+      width="1028"
+      height="582"
+      filterUnits="userSpaceOnUse"
+      color-interpolation-filters="sRGB"
+    >
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#111827" flood-opacity="0.24" />
+    </filter>
+  </defs>
+
+  <rect width="1080" height="640" rx="28" fill="url(#page)" />
+  <rect x="66" y="72" width="948" height="504" rx="16" fill="url(#screen)" filter="url(#shadow)" />
+  <path
+    d="M66 88C66 79.1634 73.1634 72 82 72H998C1006.84 72 1014 79.1634 1014 88V124H66V88Z"
+    fill="#222C36"
+  />
+  <circle cx="96" cy="98" r="7" fill="#FB7185" />
+  <circle cx="122" cy="98" r="7" fill="#FBBF24" />
+  <circle cx="148" cy="98" r="7" fill="#34D399" />
+  <text
+    x="540"
+    y="103"
+    text-anchor="middle"
+    fill="#AAB7C4"
+    font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace"
+    font-size="13"
+  >
+    skill-eval-runner
+  </text>
+
+  <g
+    font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace"
+    font-size="16"
+  >
+    <text x="100" y="160" fill="#6EE7B7">$</text>
+    <text x="124" y="160" fill="#E5E7EB">
+      ser run --dry-run --report console,json,html fixtures/sample-skill
+    </text>
+
+    <text x="100" y="206" fill="#FBBF24">[warn]</text>
+    <text x="160" y="206" fill="#A7B4C2">
+      tmpdir sandbox does not enforce network isolation; continuing best-effort
+    </text>
+
+    <text x="100" y="238" fill="#FBBF24">[warn]</text>
+    <text x="160" y="238" fill="#A7B4C2">
+      tmpdir sandbox does not enforce memory/cpu/process limits; continuing best-effort
+    </text>
+
+    <text x="100" y="300" fill="#F8FAFC" font-weight="700">Skill Eval Runner v0.1.0</text>
+
+    <text x="100" y="352" fill="#7C8A99">▶</text>
+    <text x="130" y="352" fill="#E5E7EB">sample-skill</text>
+    <text x="254" y="352" fill="#94A3B8">(2 tests)</text>
+
+    <text x="130" y="398" fill="#34D399">✓</text>
+    <text x="160" y="398" fill="#D8DEE9">dry-run-passes</text>
+    <text x="328" y="398" fill="#94A3B8">(0.0s)</text>
+
+    <text x="130" y="432" fill="#34D399">✓</text>
+    <text x="160" y="432" fill="#D8DEE9">warning-only</text>
+    <text x="304" y="432" fill="#94A3B8">(0.0s)</text>
+
+    <line x1="100" y1="474" x2="420" y2="474" stroke="#4B5563" stroke-width="2" />
+
+    <text x="100" y="516" fill="#F8FAFC">Results:</text>
+    <text x="194" y="516" fill="#34D399">2 passed</text>
+    <text x="288" y="516" fill="#94A3B8">, 0 failed, 0 errored, 0 skipped,</text>
+    <text x="650" y="516" fill="#FBBF24">1 warnings</text>
+    <text x="758" y="516" fill="#94A3B8">(0.1s)</text>
+
+    <text x="100" y="548" fill="#A7B4C2">Report saved: .skilleval-reports/2026-05-17T08-39-05Z.json</text>
+    <text x="100" y="576" fill="#A7B4C2">Report saved: .skilleval-reports/2026-05-17T08-39-05Z.html</text>
+  </g>
+</svg>

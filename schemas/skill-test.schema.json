@@ -1,0 +1,527 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://skill-eval-runner.dev/schemas/skill-test.schema.json",
+  "title": "Skill Eval Runner Test Suite",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "name", "skill", "tests"],
+  "properties": {
+    "schema_version": { "type": "string", "enum": ["1.0"] },
+    "name": { "type": "string", "minLength": 1 },
+    "tags": { "$ref": "#/$defs/tags" },
+    "skill": { "type": "string", "minLength": 1 },
+    "adapter": { "type": "string", "enum": ["claude", "codex", "openai-compat", "dry-run"] },
+    "sandbox": { "type": "string", "enum": ["docker", "tmpdir"] },
+    "sandbox_config": { "$ref": "#/$defs/sandboxConfig" },
+    "timeout_seconds": { "type": "integer", "minimum": 10, "maximum": 600 },
+    "setup_files": { "$ref": "#/$defs/setupFiles" },
+    "setup_commands": { "$ref": "#/$defs/setupCommands" },
+    "teardown_commands": { "$ref": "#/$defs/setupCommands" },
+    "env": { "$ref": "#/$defs/env" },
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/testCase" }
+    }
+  },
+  "$defs": {
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$" }
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "sandboxConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "network": { "type": "string", "enum": ["none", "localhost", "unrestricted"] },
+        "memory_limit": { "type": "string" },
+        "cpu_limit": { "type": "number" },
+        "process_limit": { "type": "integer" },
+        "dockerfile": { "type": "string" }
+      }
+    },
+    "setupFiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["src", "dest"],
+        "properties": {
+          "src": { "type": "string" },
+          "dest": { "type": "string" }
+        }
+      }
+    },
+    "setupCommands": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "type": "string" },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["command"],
+            "properties": {
+              "command": { "type": "string" },
+              "timeout_seconds": { "type": "integer", "minimum": 1 }
+            }
+          }
+        ]
+      }
+    },
+    "testCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "prompt", "assertions"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "description": { "type": "string" },
+        "tags": { "$ref": "#/$defs/tags" },
+        "prompt": { "type": "string" },
+        "setup_files": { "$ref": "#/$defs/setupFiles" },
+        "setup_commands": { "$ref": "#/$defs/setupCommands" },
+        "teardown_commands": { "$ref": "#/$defs/setupCommands" },
+        "env": { "$ref": "#/$defs/env" },
+        "timeout_seconds": { "type": "integer", "minimum": 10, "maximum": 600 },
+        "assertions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/assertion" }
+        }
+      }
+    },
+    "commonAssertion": {
+      "type": "object",
+      "properties": {
+        "message": { "type": "string" },
+        "severity": { "type": "string", "enum": ["error", "warning"] }
+      }
+    },
+    "assertion": {
+      "oneOf": [
+        { "$ref": "#/$defs/fileExists" },
+        { "$ref": "#/$defs/fileNotExists" },
+        { "$ref": "#/$defs/fileContains" },
+        { "$ref": "#/$defs/fileMatchesRegex" },
+        { "$ref": "#/$defs/fileCount" },
+        { "$ref": "#/$defs/dirStructure" },
+        { "$ref": "#/$defs/stdoutContains" },
+        { "$ref": "#/$defs/stdoutMatchesRegex" },
+        { "$ref": "#/$defs/stderrContains" },
+        { "$ref": "#/$defs/stderrEmpty" },
+        { "$ref": "#/$defs/exitCode" },
+        { "$ref": "#/$defs/jsonSchema" },
+        { "$ref": "#/$defs/jsonPathEquals" },
+        { "$ref": "#/$defs/commandRan" },
+        { "$ref": "#/$defs/responseContains" },
+        { "$ref": "#/$defs/responseNotContains" },
+        { "$ref": "#/$defs/tokenUsageUnder" },
+        { "$ref": "#/$defs/fileDiff" },
+        { "$ref": "#/$defs/durationUnder" },
+        { "$ref": "#/$defs/customCommand" },
+        { "$ref": "#/$defs/noExecErrors" },
+        { "$ref": "#/$defs/semantic" }
+      ]
+    },
+    "fileExists": { "$ref": "#/$defs/pathAssertionFileExists" },
+    "fileNotExists": { "$ref": "#/$defs/pathAssertionFileNotExists" },
+    "pathAssertionFileExists": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "path"],
+          "properties": {
+            "type": { "const": "file_exists" },
+            "path": { "type": "string" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "pathAssertionFileNotExists": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "path"],
+          "properties": {
+            "type": { "const": "file_not_exists" },
+            "path": { "type": "string" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "fileContains": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "path", "contains"],
+          "properties": {
+            "type": { "const": "file_contains" },
+            "path": { "type": "string" },
+            "contains": { "type": "string" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "fileMatchesRegex": { "$ref": "#/$defs/regexFileAssertion" },
+    "regexFileAssertion": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "path", "pattern"],
+          "properties": {
+            "type": { "const": "file_matches_regex" },
+            "path": { "type": "string" },
+            "pattern": { "type": "string" },
+            "flags": { "type": "string" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "fileCount": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "dir"],
+          "properties": {
+            "type": { "const": "file_count" },
+            "dir": { "type": "string" },
+            "pattern": { "type": "string", "default": "**/*" },
+            "expected": { "type": "integer" },
+            "min": { "type": "integer" },
+            "max": { "type": "integer" },
+            "message": true,
+            "severity": true
+          },
+          "oneOf": [
+            {
+              "required": ["expected"],
+              "not": { "anyOf": [{ "required": ["min"] }, { "required": ["max"] }] }
+            },
+            {
+              "anyOf": [{ "required": ["min"] }, { "required": ["max"] }],
+              "not": { "required": ["expected"] }
+            }
+          ]
+        }
+      ]
+    },
+    "dirStructure": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "expected"],
+          "properties": {
+            "type": { "const": "dir_structure" },
+            "expected": { "type": "array", "items": { "type": "string" } },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "stdoutContains": { "$ref": "#/$defs/containsStdout" },
+    "containsStdout": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "contains"],
+          "properties": {
+            "type": { "const": "stdout_contains" },
+            "contains": { "type": "string" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "stdoutMatchesRegex": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "pattern"],
+          "properties": {
+            "type": { "const": "stdout_matches_regex" },
+            "pattern": { "type": "string" },
+            "flags": { "type": "string" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "stderrContains": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "contains"],
+          "properties": {
+            "type": { "const": "stderr_contains" },
+            "contains": { "type": "string" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "stderrEmpty": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "stderr_empty" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "exitCode": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "expected"],
+          "properties": {
+            "type": { "const": "exit_code" },
+            "expected": { "type": "integer" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "jsonSchema": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "path", "schema"],
+          "properties": {
+            "type": { "const": "json_schema" },
+            "path": { "type": "string" },
+            "schema": { "type": "object" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "jsonPathEquals": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "path", "json_path", "expected"],
+          "properties": {
+            "type": { "const": "json_path_equals" },
+            "path": { "type": "string" },
+            "json_path": { "type": "string" },
+            "expected": true,
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "commandRan": { "$ref": "#/$defs/containsCommand" },
+    "containsCommand": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "contains"],
+          "properties": {
+            "type": { "const": "command_ran" },
+            "contains": { "type": "string" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "responseContains": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "contains"],
+          "properties": {
+            "type": { "const": "response_contains" },
+            "contains": { "type": "string" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "responseNotContains": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "contains"],
+          "properties": {
+            "type": { "const": "response_not_contains" },
+            "contains": { "type": "string" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "tokenUsageUnder": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "token_usage_under" },
+            "max_total": { "type": "integer" },
+            "max_prompt": { "type": "integer" },
+            "max_completion": { "type": "integer" },
+            "message": true,
+            "severity": true
+          },
+          "anyOf": [
+            { "required": ["max_total"] },
+            { "required": ["max_prompt"] },
+            { "required": ["max_completion"] }
+          ]
+        }
+      ]
+    },
+    "fileDiff": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "path", "expected_path"],
+          "properties": {
+            "type": { "const": "file_diff" },
+            "path": { "type": "string" },
+            "expected_path": { "type": "string" },
+            "mode": { "type": "string", "enum": ["exact", "contains"], "default": "exact" },
+            "ignore_lines_matching": { "type": "string" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "durationUnder": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "max_ms"],
+          "properties": {
+            "type": { "const": "duration_under" },
+            "max_ms": { "type": "integer" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "customCommand": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "command"],
+          "properties": {
+            "type": { "const": "custom_command" },
+            "command": { "type": "string" },
+            "expected_exit_code": { "type": "integer", "default": 0 },
+            "timeout_seconds": { "type": "integer", "minimum": 1 },
+            "stdout_contains": { "type": "string" },
+            "stdout_not_contains": { "type": "string" },
+            "stderr_contains": { "type": "string" },
+            "stderr_empty": { "type": "boolean" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "noExecErrors": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "no_exec_errors" },
+            "allowed_exit_codes": { "type": "array", "items": { "type": "integer" }, "default": [0] },
+            "ignore_commands_matching": { "type": "string" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    },
+    "semantic": {
+      "allOf": [
+        { "$ref": "#/$defs/commonAssertion" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "question", "expected_answer"],
+          "properties": {
+            "type": { "const": "semantic" },
+            "question": { "type": "string" },
+            "expected_answer": { "type": "string", "enum": ["yes", "no", "YES", "NO", "Yes", "No"] },
+            "context_file": { "type": "string" },
+            "message": true,
+            "severity": true
+          }
+        }
+      ]
+    }
+  }
+}

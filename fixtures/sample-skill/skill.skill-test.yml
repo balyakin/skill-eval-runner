@@ -1,0 +1,28 @@
+schema_version: '1.0'
+name: sample-skill
+tags: [sample, critical]
+skill: ./SKILL.md
+adapter: dry-run
+tests:
+  - name: dry-run-passes
+    tags: [smoke]
+    prompt: 'Explain what you would do in {{WORKSPACE}}.'
+    assertions:
+      - type: exit_code
+        expected: 0
+      - type: stderr_empty
+      - type: response_contains
+        contains: '[DRY RUN]'
+      - type: token_usage_under
+        max_total: 1
+      - type: duration_under
+        max_ms: 1000
+  - name: warning-only
+    tags: [warning]
+    prompt: 'Explain the sample skill.'
+    assertions:
+      - type: exit_code
+        expected: 0
+      - type: response_contains
+        contains: 'not-present'
+        severity: warning
